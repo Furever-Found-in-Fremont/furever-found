@@ -4,14 +4,14 @@ Website for Furever Found in Fremont, Inc., a small volunteer-run animal rescue 
 
 ## How it works today
 
-> This describes the code **before** the build step lands. Update this section as the target below is reached.
+> Update this section whenever a step toward the target below lands. Done so far: the build step and shared header/footer. Still to do: splitting `src/index.js` into `pawplacer.js` and `render.js`.
 
-- **Frontend:** static pages in `public/*.html`, each stored as a complete, finished HTML file (no build step produces them) with one `public/style.css`. There is no build and no framework. Every page carries its own copy of the header, nav and footer. `adopt.html` has an inline script that fetches `/api/pets` and draws the animal cards.
+- **Frontend:** the 11 page sources live in `site/pages/`. Each one holds only its title and body. `npm run build` (`scripts/build.mjs`) wraps them in the shared header and footer from `site/partials/` and writes complete pages to `dist/`, along with `style.css` and `images/`. `adopt.html` has an inline script that fetches `/api/pets` and draws the animal cards.
 - **Backend:** `src/index.js` is a Worker with two routes:
   - `GET /api/pets?species=` returns public-safe pet JSON.
-  - `GET /adopt/<slug>` renders a server-side page for one animal, using the page shell in `src/template.js`.
-  Everything else goes to static assets (`env.ASSETS`). Pet data comes from `pawplacer-sdk` and is cached for 5 minutes with the Cache API.
-- **Config:** `wrangler.toml` sets `run_worker_first` for `/api/*` and `/adopt/*`, and sets the `PAWPLACER_IMAGE_BASE` var. `PAWPLACER_API_KEY` is a Cloudflare **secret** that lives in the dashboard, never in the repo.
+  - `GET /adopt/<slug>` renders a server-side page for one animal.
+  Server-rendered pages use the same shell as the build (`src/layout.js`), and the Worker imports the partials directly as text (`import header from "../site/partials/header.html"`). Everything else goes to static assets in `dist/` (`env.ASSETS`). Pet data comes from `pawplacer-sdk` and is cached for 5 minutes with the Cache API.
+- **Config:** `wrangler.toml` runs the build before every `wrangler dev` and `wrangler deploy`, serves `dist/`, sets `run_worker_first` for `/api/*` and `/adopt/*`, and sets the `PAWPLACER_IMAGE_BASE` var. `PAWPLACER_API_KEY` is a Cloudflare **secret** that lives in the dashboard, never in the repo. Locally it goes in `.dev.vars`.
 - **Deploy:** pushing to `main` on GitHub triggers a Cloudflare Workers Builds deploy. There is no staging environment, so whatever lands on `main` goes live.
 
 ## Target architecture
@@ -27,6 +27,7 @@ src/                    the Worker
   index.js              routing only
   pawplacer.js          the only module that talks to PawPlacer (fetch, field whitelist, cache)
   render.js             HTML for server-rendered pages (pet page, 404, error)
+  layout.js             the page shell shared by the build and the Worker
   org.js                rescue facts used in more than one place: phone, email, address, EIN, apply URL, Facebook URL
 scripts/build.mjs       zero-dependency Node script: site/ → dist/
 dist/                   build output, served as assets. Generated, never edited, gitignored
@@ -72,17 +73,15 @@ The build (`scripts/build.mjs`) wraps each page in the shared header and footer,
 
 ## Known issues to fix (in rough order)
 
-1. **Site is hidden from search.** Every page, including the pet pages and `src/template.js`, has `noindex, nofollow`, so it never shows up on Google. It should be indexed: remove the tag.
-2. **Header and footer are duplicated 13 times** (12 pages plus `src/template.js`, which says "keep in sync"). Fixed by the partials in the build.
-3. **Two link styles.** Static pages use `about.html` while Worker pages use `/about`, so every static-page nav click costs an extra redirect.
-4. **Duplicated display logic.** `age()`, `cap()`, `AGE` and the apply URL exist in both `public/adopt.html` and `src/index.js`. Breed handling already differs: the client tolerates a string and the server assumes an array.
-5. **PawPlacer list is capped at 100**, with no paging, and hidden and sample pets count toward the cap before they're filtered out.
-6. **One bad record breaks the whole list.** A pet with no `id` makes `addSlugs` throw, so every animal disappears. Validate per record and skip bad ones.
-7. **`src/template.js` is one escaped string**, which makes it hard to edit. It goes away once the partials exist.
-8. **CSS has accreted overrides:** `.hero` and `.pet div` padding are each defined twice.
-9. **Stray `public/wrangler.toml`**, an empty file that's published as a public asset. Delete it.
-10. **No `.gitignore`, lockfile or tests.**
-11. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That's a content decision for the site owner, not a code fix.
+1. **Site is hidden from search.** Every page, including the pet pages, has `noindex, nofollow` (now set in one place, `src/layout.js`), so it never shows up on Google. It should be indexed: remove the tag.
+2. **Duplicated display logic.** `age()`, `cap()` and `AGE` exist in both `site/pages/adopt.html` and `src/index.js`. Breed handling already differs: the client tolerates a string and the server assumes an array.
+3. **PawPlacer list is capped at 100**, with no paging, and hidden and sample pets count toward the cap before they are filtered out.
+4. **One bad record breaks the whole list.** A pet with no `id` makes `addSlugs` throw, so every animal disappears. Validate per record and skip bad ones.
+5. **`src/index.js` mixes routing, PawPlacer access and HTML.** Split it into `pawplacer.js` and `render.js` (see the target layout).
+6. **CSS has accreted overrides:** `.hero` and `.pet div` padding are each defined twice.
+7. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
+
+Fixed so far: duplicated header/footer, mixed link styles, the one-string `template.js`, the stray `public/wrangler.toml`, and the missing `.gitignore`, lockfile and tests.
 
 ## Agent skills
 

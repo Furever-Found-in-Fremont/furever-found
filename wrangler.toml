@@ -3,8 +3,13 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Build the static pages (site/ → dist/) before every `wrangler dev` and `wrangler deploy`.
+[build]
+command = "node scripts/build.mjs"
+watch_dir = ["src", "site", "scripts"]
+
 [assets]
-directory = "./public"
+directory = "./dist"
 binding = "ASSETS"
 run_worker_first = ["/api/*", "/adopt/*"]
 
