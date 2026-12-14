@@ -12,7 +12,7 @@ Website for Furever Found in Fremont, Inc., a small volunteer-run animal rescue 
   - `GET /adopt/<slug>` renders a server-side page for one animal.
   Server-rendered pages use the same shell as the build (`src/layout.js`), and the Worker imports the partials directly as text (`import header from "../site/partials/header.html"`). Everything else goes to static assets in `dist/` (`env.ASSETS`). Pet data comes from `pawplacer-sdk` and is cached for 5 minutes with the Cache API.
 - **Config:** `wrangler.toml` runs the build before every `wrangler dev` and `wrangler deploy`, serves `dist/`, sets `run_worker_first` for `/api/*` and `/adopt/*`, and sets the `PAWPLACER_IMAGE_BASE` var. `PAWPLACER_API_KEY` is a Cloudflare **secret** that lives in the dashboard, never in the repo. Locally it goes in `.dev.vars`.
-- **Deploy:** pushing to `main` on GitHub triggers a Cloudflare Workers Builds deploy. There is no staging environment, so whatever lands on `main` goes live.
+- **Deploy:** pushing to `main` on GitHub triggers a Cloudflare Workers Builds deploy (`npx wrangler deploy`), which goes live. Pushing any other branch builds a **preview** (`npx wrangler preview`) with its own URL and leaves the live site alone. Previews read their variables only from `[previews.vars]` in `wrangler.toml`, and their secrets only from the dashboard's "Previews Base" tab. When you add a variable or secret, add it for both.
 
 ## Target architecture
 
