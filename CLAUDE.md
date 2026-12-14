@@ -81,10 +81,15 @@ The build (`scripts/build.mjs`) wraps each page in the shared header and footer,
 3. **One bad record breaks the whole list.** A pet with no `id` makes `addSlugs` throw, so every animal disappears. Validate per record and skip bad ones.
 4. **`src/index.js` mixes routing, PawPlacer access and HTML.** Split it into `pawplacer.js` and `render.js` (see the target layout).
 5. **CSS has accreted overrides:** `.hero` and `.pet div` padding are each defined twice.
-6. **Animal card photos crop off heads.** `.pet img` in `site/style.css` forces a 4:3 frame with `object-fit: cover` and no `object-position`, so the browser keeps the exact middle. Portrait photos lose their top, often the animal's head. Photos come from PawPlacer and have no focus point. Possible fixes: bias the crop upward (e.g. `object-position: center 25%`), use a taller frame, or show the whole photo (`contain` with a background). Check against the real animals in a preview before choosing.
-7. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
+6. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
 
-Fixed so far: the site-wide `noindex` tag (pages are now visible to search engines), duplicated header/footer, mixed link styles, the one-string `template.js`, the stray `public/wrangler.toml`, and the missing `.gitignore`, lockfile and tests.
+### Animal card photos
+
+Card photos use a **4:5 portrait frame, cropped from the middle** (`.pet img` and `.pet .ph` in `site/style.css`). Every PawPlacer photo checked (21 animals, Dec 2026) was portrait or square, with 3:4 typical. The old 4:3 landscape frame cut off heads. Shifting the crop upward was tried and rejected: it fixed some heads but cut off animals sitting low in the photo.
+- **If heads still get clipped:** switch both rules to `aspect-ratio:3/4` (portrait, middle). It shows nearly the whole typical photo, and cards get about 7% taller.
+- **Before changing it again:** compare the options against the real animals on a preview.
+
+Fixed so far: animal card photos cropping off heads, the site-wide `noindex` tag (pages are now visible to search engines), duplicated header/footer, mixed link styles, the one-string `template.js`, the stray `public/wrangler.toml`, and the missing `.gitignore`, lockfile and tests.
 
 ## Agent skills
 
