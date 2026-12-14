@@ -8,6 +8,11 @@ compatibility_flags = ["nodejs_compat"]
 command = "node scripts/build.mjs"
 watch_dir = ["src", "site", "scripts"]
 
+# Keep request logs (dashboard → Observability) on for the live site and previews.
+# Set here, not in the dashboard, because every deploy applies this file's settings.
+[observability]
+enabled = true
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
