@@ -5,8 +5,8 @@
 <p><a class="btn" href="{{org.applyUrl}}">Start your application</a> We aim to respond within 24 to 48 hours.</p>
 <div class="note"><strong>Forever collar.</strong> On pickup day, bring a collar for your new animal. We replace the rescue collar with the forever collar as part of the handoff.</div>
 <h2>Adoption fees</h2><ul><li>Dogs (spayed/neutered): $125</li><li>Puppies (not yet fixed): $75</li><li>Cats (spayed/neutered): $50</li><li>Cats (not yet fixed): $30</li></ul><p>Animals adopted before they are fixed must be spayed or neutered by six months of age, or sooner if a veterinarian recommends it.</p><p><strong>Discounts:</strong> first responders receive 25% off, and military personnel receive 50% off.</p>
-<h2>Animals available now</h2><div class="filters" role="group" aria-label="Filter animals"><button data-s="" aria-pressed="true">All</button><button data-s="dog" aria-pressed="false">Dogs</button><button data-s="cat" aria-pressed="false">Cats</button></div>
-<div id="pets" class="pets" aria-live="polite"></div><p id="petmsg">Loading animals&hellip;</p>
+<section class="breakout"><h2>Animals available now</h2><div class="filters" role="group" aria-label="Filter animals"><button data-s="" aria-pressed="true">All</button><button data-s="dog" aria-pressed="false">Dogs</button><button data-s="cat" aria-pressed="false">Cats</button></div>
+<div id="pets" class="pets" aria-live="polite"></div><p id="petmsg">Loading animals&hellip;</p></section>
 <script>
 const grid=document.getElementById("pets"),msg=document.getElementById("petmsg");
 const AGE={young:"Young",adult:"Adult",senior:"Senior"},cap=t=>t?t[0].toUpperCase()+t.slice(1):"";
