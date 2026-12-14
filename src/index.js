@@ -1,77 +1,16 @@
-import { PawPlacerClient } from "pawplacer-sdk";
 import header from "../site/partials/header.html";
 import footer from "../site/partials/footer.html";
 import { renderPage } from "./layout.js";
 import { ORG } from "./org.js";
+import { allPets, findPet } from "./pawplacer.js";
 
 // ---------- helpers ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : "");
-const nameSlug = (n) =>
-  String(n || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "pet";
 const AGE = { young: "Young", adult: "Adult", senior: "Senior" };
 const SIZE = { xSmall: "Extra small", small: "Small", medium: "Medium", large: "Large", xLarge: "Extra large" };
 const ageLabel = (p) =>
   p.age_category === "youngest" ? (p.species === "cat" ? "Kitten" : p.species === "dog" ? "Puppy" : "Baby") : AGE[p.age_category] || cap(p.age_category);
-
-// PawPlacer returns photo paths like "images/<id>/p/<file>.webp"; PAWPLACER_IMAGE_BASE (wrangler.toml) is where they live.
-function photo(u, base) {
-  if (!u) return null;
-  if (/^https:/.test(u)) return u;
-  return base ? base.replace(/\/$/, "") + "/" + u.replace(/^\//, "") : null;
-}
-
-// Only these fields are ever sent to the public. Health notes, vet, adopter and internal data stay private.
-const pick = (p, base) => ({
-  id: p.id,
-  name: String(p.name || "").trim(),
-  species: p.species,
-  sex: p.sex,
-  size: p.size,
-  breed: p.breed || [],
-  age_category: p.age_category,
-  description: p.description || "",
-  spayed: p.spayed === true,
-  adoption_fee: p.adoption_fee || "",
-  images: [...new Set([p.image_url, ...(p.image_urls || [])].filter(Boolean))].map((u) => photo(u, base)).filter(Boolean),
-  temperaments: p.temperaments || [],
-  good_with: p.good_with || [],
-  bad_with: p.bad_with || [],
-  special_needs: p.special_needs || [],
-});
-
-// Name-based slugs; animals that share a name get a short id suffix so links stay unique.
-function addSlugs(list) {
-  const count = {};
-  list.forEach((p) => (count[nameSlug(p.name)] = (count[nameSlug(p.name)] || 0) + 1));
-  list.forEach((p) => {
-    const base = nameSlug(p.name);
-    p.slug = count[base] > 1 ? base + "-" + p.id.slice(0, 4) : base;
-  });
-}
-
-function findPet(list, raw) {
-  const s = raw.toLowerCase();
-  let m = list.find((p) => p.slug === s);
-  if (!m) {
-    const t = s.match(/^(.*)-([0-9a-f]{4})$/);
-    if (t) m = list.find((p) => nameSlug(p.name) === t[1] && p.id.startsWith(t[2]));
-  }
-  return m;
-}
-
-async function allPets(request, env, ctx) {
-  const cache = caches.default;
-  const key = new Request(new URL("/__pets", request.url).toString());
-  const hit = await cache.match(key);
-  if (hit) return hit.json();
-  const client = new PawPlacerClient({ apiKey: env.PAWPLACER_API_KEY });
-  const result = await client.pets.list({ status: "available", limit: 100 });
-  const list = result.data.filter((p) => p.show_public === true && !p.is_sample).map((p) => pick(p, env.PAWPLACER_IMAGE_BASE));
-  addSlugs(list);
-  ctx.waitUntil(cache.put(key, new Response(JSON.stringify(list), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } })));
-  return list;
-}
 
 const page = (title, head, content, status = 200) =>
   new Response(renderPage({ header, footer, title: esc(title), head, content, path: "/adopt" }), {
