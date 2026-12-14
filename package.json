@@ -1,1 +1,14 @@
-{ "name": "furever-found-site", "private": true, "dependencies": { "pawplacer-sdk": "1.5.0" } }
+{
+  "name": "furever-found-site",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "pawplacer-sdk": "1.5.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}
