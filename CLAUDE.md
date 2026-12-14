@@ -68,6 +68,12 @@ The build (`scripts/build.mjs`) wraps each page in the shared header and footer,
 - Errors: `/api/*` returns JSON `{ error }` with no-store, and pages return the friendly 503 page. Log through `console.error`.
 - Secrets only come from `env`. For local development, put them in `.dev.vars` (gitignored) and never commit them.
 
+### Accounts and access
+
+- The rescue's founder must have admin access, equal to or greater than the site maintainer's, on **every** account the site depends on: GitHub organization, Cloudflare, PawPlacer, the domain, email, and any service added later. The rescue must never be locked out of its own site.
+- When adding a service, key or integration, set up the founder's admin access as part of the same change, or flag that it is still missing.
+- This repo is **public**. Never commit secrets, account IDs, personal names or contact details beyond the rescue's public ones in `src/org.js`.
+
 ### Workflow
 
 - Because `main` deploys straight to production, work on a branch. Run `npm test` and `npm run build`, check the result in `npm run dev`, then merge.
