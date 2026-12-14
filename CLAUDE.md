@@ -78,16 +78,16 @@ The build (`scripts/build.mjs`) wraps each page in the shared header and footer,
 
 - Because `main` deploys straight to production, work on a branch. Run `npm test` and `npm run build`, check the result in `npm run dev`, then merge.
 - Write commit messages that say what changed ("Move header into partial"), not "Add files via upload".
+- After `npm run dev` or `wrangler dev`, make sure the server actually stopped. On Windows its `workerd.exe` child can survive its parent and keep serving stale code on the port.
 - Make small, separate changes. Do the restructuring before any feature work, one step at a time, checking the live pages after each step.
 
 ## Known issues to fix (in rough order)
 
-1. **Duplicated display logic.** `age()`, `cap()` and `AGE` exist in both `site/pages/adopt.html` and `src/index.js`. Breed handling already differs: the client tolerates a string and the server assumes an array.
+1. **Duplicated display logic.** `age()`, `cap()` and `AGE` exist in both `site/pages/adopt.html` and `src/index.js`. (Field types are now normalized in `src/pawplacer.js`, so both sides always get arrays and strings.)
 2. **PawPlacer list is capped at 100**, with no paging, and hidden and sample pets count toward the cap before they are filtered out.
-3. **One bad record breaks the whole list.** A pet with no `id` makes `addSlugs` throw, so every animal disappears. Validate per record and skip bad ones.
-4. **`src/index.js` mixes routing, PawPlacer access and HTML.** Split it into `pawplacer.js` and `render.js` (see the target layout).
-5. **CSS has accreted overrides:** `.hero` and `.pet div` padding are each defined twice.
-6. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
+3. **`src/index.js` still mixes routing and HTML.** PawPlacer access now lives in `src/pawplacer.js`. Move the pet page, 404 and error HTML into `render.js` (see the target layout).
+4. **CSS has accreted overrides:** `.hero` and `.pet div` padding are each defined twice.
+5. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
 
 ### Animal card photos
 
@@ -95,7 +95,7 @@ Card photos use a **4:5 portrait frame, cropped from the middle** (`.pet img` an
 - **If heads still get clipped:** switch both rules to `aspect-ratio:3/4` (portrait, middle). It shows nearly the whole typical photo, and cards get about 7% taller.
 - **Before changing it again:** compare the options against the real animals on a preview.
 
-Fixed so far: animal card photos cropping off heads, the site-wide `noindex` tag (pages are now visible to search engines), duplicated header/footer, mixed link styles, the one-string `template.js`, the stray `public/wrangler.toml`, and the missing `.gitignore`, lockfile and tests.
+Fixed so far: one bad PawPlacer record blanking the whole Adopt page (records are now validated one by one in `src/pawplacer.js` and bad ones skipped with a log warning), animal card photos cropping off heads, the site-wide `noindex` tag (pages are now visible to search engines), duplicated header/footer, mixed link styles, the one-string `template.js`, the stray `public/wrangler.toml`, and the missing `.gitignore`, lockfile and tests.
 
 ## Agent skills
 
