@@ -82,7 +82,8 @@ The build (`scripts/build.mjs`) wraps each page in the shared header and footer,
 4. **One bad record breaks the whole list.** A pet with no `id` makes `addSlugs` throw, so every animal disappears. Validate per record and skip bad ones.
 5. **`src/index.js` mixes routing, PawPlacer access and HTML.** Split it into `pawplacer.js` and `render.js` (see the target layout).
 6. **CSS has accreted overrides:** `.hero` and `.pet div` padding are each defined twice.
-7. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
+7. **Animal card photos crop off heads.** `.pet img` in `site/style.css` forces a 4:3 frame with `object-fit: cover` and no `object-position`, so the browser keeps the exact middle. Portrait photos lose their top, often the animal's head. Photos come from PawPlacer and have no focus point. Possible fixes: bias the crop upward (e.g. `object-position: center 25%`), use a taller frame, or show the whole photo (`contain` with a background). Check against the real animals in a preview before choosing.
+8. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
 
 Fixed so far: duplicated header/footer, mixed link styles, the one-string `template.js`, the stray `public/wrangler.toml`, and the missing `.gitignore`, lockfile and tests.
 
