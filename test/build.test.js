@@ -32,6 +32,7 @@ test("the real site builds into complete pages", (t) => {
     assert.equal(html.match(/<header>/g).length, 1, `${file}: one header`);
     assert.equal(html.match(/<footer>/g).length, 1, `${file}: one footer`);
     assert.ok(!html.includes("{{"), `${file}: no unfilled placeholders`);
+    assert.ok(!/noindex/i.test(html), `${file}: visible to search engines (no noindex)`);
     assert.ok(!/(href|src)="[a-z0-9-]+\.html"/.test(html), `${file}: links use /page, not page.html`);
     assert.ok(!/(href|src)="(images\/|style\.css)/.test(html), `${file}: asset paths start with /`);
   }

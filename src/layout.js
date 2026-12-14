@@ -22,7 +22,7 @@ const clean = (s) => s.replace(/\r\n/g, "\n").trim();
 // title: already-escaped HTML. head: extra tags for <head>. content: the page body. path: the nav section to highlight.
 export function renderPage({ header, footer, title, head = "", content, path }) {
   return (
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">` +
+    `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>` +
     `<link rel="stylesheet" href="/style.css">${head}</head><body>\n` +
     `${fillOrg(markCurrent(clean(header), path))}\n${content}\n${fillOrg(clean(footer))}</body></html>`
