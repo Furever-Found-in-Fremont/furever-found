@@ -3,10 +3,26 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Build the static pages (site/ → dist/) before every `wrangler dev` and `wrangler deploy`.
+[build]
+command = "node scripts/build.mjs"
+watch_dir = ["src", "site", "scripts"]
+
+# Keep request logs (dashboard → Observability) on for the live site and previews.
+# Set here, not in the dashboard, because every deploy applies this file's settings.
+[observability]
+enabled = true
+
 [assets]
-directory = "./public"
+directory = "./dist"
 binding = "ASSETS"
 run_worker_first = ["/api/*", "/adopt/*"]
 
 [vars]
+PAWPLACER_IMAGE_BASE = "https://xefcizbjaiorvdsckjqf.supabase.co/storage/v1/object/public"
+
+# Preview builds (any branch other than main) run `npx wrangler preview`, which requires this section
+# and does NOT inherit [vars] above, so repeat any variable previews need here.
+# Secrets (PAWPLACER_API_KEY) for previews are set separately: dashboard → Settings → Variables and secrets → Previews Base.
+[previews.vars]
 PAWPLACER_IMAGE_BASE = "https://xefcizbjaiorvdsckjqf.supabase.co/storage/v1/object/public"

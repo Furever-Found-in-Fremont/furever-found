@@ -1,1 +1,17 @@
-{ "name": "furever-found-site", "private": true, "dependencies": { "pawplacer-sdk": "1.5.0" } }
+{
+  "name": "furever-found-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "pawplacer-sdk": "1.5.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

@@ -1,8 +1,10 @@
 import { PawPlacerClient } from "pawplacer-sdk";
-import { TEMPLATE } from "./template.js";
+import header from "../site/partials/header.html";
+import footer from "../site/partials/footer.html";
+import { renderPage } from "./layout.js";
+import { ORG } from "./org.js";
 
 // ---------- helpers ----------
-const APPLY_URL = "https://www.pawplacer.com/adopter/1aecc413-59e7-4495-8f5d-b2dc9b409be9";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : "");
 const nameSlug = (n) =>
@@ -72,7 +74,7 @@ async function allPets(request, env, ctx) {
 }
 
 const page = (title, head, content, status = 200) =>
-  new Response(TEMPLATE.replace("{{title}}", esc(title)).replace("{{head}}", head).replace("{{content}}", content), {
+  new Response(renderPage({ header, footer, title: esc(title), head, content, path: "/adopt" }), {
     status,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": status === 200 ? "public, max-age=300" : "no-store" },
   });
@@ -102,7 +104,7 @@ function petPage(p, origin) {
 ${paras.length ? paras.map((x) => `<p>${esc(x)}</p>`).join("") : `<p>We&rsquo;re still getting to know ${esc(p.name)}. Call us to learn more.</p>`}
 ${list("Personality", p.temperaments)}${list("Good with", p.good_with)}${list("Not good with", p.bad_with)}${list("Special needs", p.special_needs)}
 <div class="note"><strong>Interested in ${esc(p.name)}?</strong> Adoption starts with an application, and we aim to respond within 24 to 48 hours. Visits are by appointment only.<br>
-<a class="btn" href="${APPLY_URL}">Apply to adopt</a><a class="btn alt" href="mailto:info@fureverfound.pet?subject=${subject}">Email us</a><a class="btn alt" href="tel:+13074143516">Call (307) 414-3516</a></div>
+<a class="btn" href="${ORG.applyUrl}">Apply to adopt</a><a class="btn alt" href="mailto:${ORG.email}?subject=${subject}">Email us</a><a class="btn alt" href="tel:${ORG.phoneTel}">Call ${ORG.phone}</a></div>
 <p class="share"><button type="button" onclick="navigator.clipboard.writeText(location.href).then(()=>this.textContent='Link copied!')">Copy link</button>
 <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canon)}">Share on Facebook</a></p></div></div></main>`;
   return page(`${p.name} | Adoptable ${kind} | Furever Found in Fremont`, head, content);
@@ -136,7 +138,7 @@ export default {
     } catch (err) {
       console.error("worker error", err);
       if (pathname.startsWith("/api/")) return new Response(JSON.stringify({ error: "Animals are unavailable right now." }), { status: 502, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-      return page("Temporarily unavailable | Furever Found in Fremont", "", `<main><h1>Animals are unavailable right now</h1><p>Please try again in a few minutes, or call us at (307) 414-3516.</p></main>`, 503);
+      return page("Temporarily unavailable | Furever Found in Fremont", "", `<main><h1>Animals are unavailable right now</h1><p>Please try again in a few minutes, or call us at ${ORG.phone}.</p></main>`, 503);
     }
     return env.ASSETS.fetch(request);
   },

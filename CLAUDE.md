@@ -1,0 +1,101 @@
+# CLAUDE.md
+
+Website for Furever Found in Fremont, Inc., a small volunteer-run animal rescue in Riverton, WY. It runs as one Cloudflare Worker with static assets. Adoptable animals come live from PawPlacer, the rescue's records system. The site owner is new to web development, so explain changes in plain language and keep everything easy to read and edit by hand. Claude wrote the existing code in earlier chats on claude.ai, and the owner uploaded it to GitHub as-is. The owner didn't write it, so don't assume they know why something was done a certain way. Explain it from the code.
+
+## How it works today
+
+> Update this section whenever a step toward the target below lands. Done so far: the build step and shared header/footer. Still to do: splitting `src/index.js` into `pawplacer.js` and `render.js`.
+
+- **Frontend:** the 11 page sources live in `site/pages/`. Each one holds only its title and body. `npm run build` (`scripts/build.mjs`) wraps them in the shared header and footer from `site/partials/` and writes complete pages to `dist/`, along with `style.css` and `images/`. `adopt.html` has an inline script that fetches `/api/pets` and draws the animal cards.
+- **Backend:** `src/index.js` is a Worker with two routes:
+  - `GET /api/pets?species=` returns public-safe pet JSON.
+  - `GET /adopt/<slug>` renders a server-side page for one animal.
+  Server-rendered pages use the same shell as the build (`src/layout.js`), and the Worker imports the partials directly as text (`import header from "../site/partials/header.html"`). Everything else goes to static assets in `dist/` (`env.ASSETS`). Pet data comes from `pawplacer-sdk` and is cached for 5 minutes with the Cache API.
+- **Config:** `wrangler.toml` runs the build before every `wrangler dev` and `wrangler deploy`, serves `dist/`, sets `run_worker_first` for `/api/*` and `/adopt/*`, and sets the `PAWPLACER_IMAGE_BASE` var. `PAWPLACER_API_KEY` is a Cloudflare **secret** that lives in the dashboard, never in the repo. Locally it goes in `.dev.vars`.
+- **Deploy:** pushing to `main` on GitHub triggers a Cloudflare Workers Builds deploy (`npx wrangler deploy`), which goes live. Pushing any other branch builds a **preview** (`npx wrangler preview`) with its own URL and leaves the live site alone. Previews read their variables only from `[previews.vars]` in `wrangler.toml`, and their secrets only from the dashboard's "Previews Base" tab. When you add a variable or secret, add it for both.
+  - In Previews Base, store keys with type **Secret**, never Text. Every deploy replaces Text variables with `[previews.vars]`, so a Text key disappears.
+  - A preview copies Previews Base secrets only when it is **first created**. If a secret is added after a branch's preview exists, run `npx wrangler preview delete --name <branch> -y`, then push to the branch again.
+  - The Wrangler login can reach more than one Cloudflare account, so CLI commands need `CLOUDFLARE_ACCOUNT_ID` set to the account that hosts the `furever-found` Worker.
+
+## Target architecture
+
+```
+site/                   source for every static page (edit here)
+  pages/*.html          one file per page: a first line <title>…</title>, then the page body (<main>…</main>)
+  partials/header.html  the one header + nav
+  partials/footer.html  the one footer
+  style.css
+  images/
+src/                    the Worker
+  index.js              routing only
+  pawplacer.js          the only module that talks to PawPlacer (fetch, field whitelist, cache)
+  render.js             HTML for server-rendered pages (pet page, 404, error)
+  layout.js             the page shell shared by the build and the Worker
+  org.js                rescue facts used in more than one place: phone, email, address, EIN, apply URL, Facebook URL
+scripts/build.mjs       zero-dependency Node script: site/ → dist/
+dist/                   build output, served as assets. Generated, never edited, gitignored
+test/*.test.js          node:test tests
+```
+
+The build (`scripts/build.mjs`) wraps each page in the shared header and footer, sets `aria-current` on the matching nav link, fills `{{org.*}}` placeholders from `src/org.js`, and copies `style.css` and `images/` into `dist/`. The Worker's server-rendered pages use **the same** partials and `org.js`, so the header and footer exist in exactly one place.
+
+## Rules
+
+### Tooling: keep it minimal
+
+- Use only **Node.js (LTS) + npm + Wrangler**. Add no frameworks, bundlers, CSS tools, template engines or UI libraries.
+- Runtime dependencies: `pawplacer-sdk` only. Dev dependencies: `wrangler` only. Ask before adding any package, and say why the standard library isn't enough.
+- Pin exact versions and commit `package-lock.json`.
+- Tests use the built-in `node:test` and `node:assert`. File work uses `node:fs` and `node:path`.
+- npm scripts are the single entry points: `npm run build`, `npm run dev` (build + `wrangler dev`), `npm test`, `npm run deploy` (rarely used, since deploys come from `main`).
+- `wrangler.toml` runs the build itself (`[build] command = "node scripts/build.mjs"`), so `wrangler dev`, `wrangler deploy` and Workers Builds all build the same way.
+
+### Pages and HTML
+
+- Edit pages in `site/`. Never hand-edit `dist/`.
+- Never copy the header, nav or footer into a page. Change `site/partials/` instead.
+- Links and asset paths are root-absolute and extensionless: `/about`, `/style.css`, `/images/logo.jpg`. Never use `about.html` or relative `style.css`.
+- Rescue facts (phone, email, address, EIN, apply URL) come from `src/org.js` through `{{org.*}}`. Never retype them.
+- Page scripts stay small and inline, or go in `site/*.js` with no dependencies. Build DOM with `textContent` and `createElement`. Never put API data into `innerHTML`.
+- Keep the plain, accessible HTML that's here now: real headings, `alt` text on every image, `aria-pressed` and `aria-live` where they're used today.
+
+### Worker
+
+- `index.js` only routes. PawPlacer access lives only in `pawplacer.js`, and HTML strings live only in `render.js`.
+- **Privacy:** only the fields in the `pick()` whitelist ever leave the Worker. Never pass raw PawPlacer objects to a response. Health notes, vet data, adopter data and internal fields must stay private. Adding a public field is a deliberate change that you call out in the PR.
+- Escape every value interpolated into server-rendered HTML with `esc()`.
+- One function owns each piece of pet display logic (age label, size label, slug), and the browser and the Worker share it. Don't keep two copies that drift.
+- Errors: `/api/*` returns JSON `{ error }` with no-store, and pages return the friendly 503 page. Log through `console.error`.
+- Secrets only come from `env`. For local development, put them in `.dev.vars` (gitignored) and never commit them.
+
+### Workflow
+
+- Because `main` deploys straight to production, work on a branch. Run `npm test` and `npm run build`, check the result in `npm run dev`, then merge.
+- Write commit messages that say what changed ("Move header into partial"), not "Add files via upload".
+- Make small, separate changes. Do the restructuring before any feature work, one step at a time, checking the live pages after each step.
+
+## Known issues to fix (in rough order)
+
+1. **Site is hidden from search.** Every page, including the pet pages, has `noindex, nofollow` (now set in one place, `src/layout.js`), so it never shows up on Google. It should be indexed: remove the tag.
+2. **Duplicated display logic.** `age()`, `cap()` and `AGE` exist in both `site/pages/adopt.html` and `src/index.js`. Breed handling already differs: the client tolerates a string and the server assumes an array.
+3. **PawPlacer list is capped at 100**, with no paging, and hidden and sample pets count toward the cap before they are filtered out.
+4. **One bad record breaks the whole list.** A pet with no `id` makes `addSlugs` throw, so every animal disappears. Validate per record and skip bad ones.
+5. **`src/index.js` mixes routing, PawPlacer access and HTML.** Split it into `pawplacer.js` and `render.js` (see the target layout).
+6. **CSS has accreted overrides:** `.hero` and `.pet div` padding are each defined twice.
+7. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
+
+Fixed so far: duplicated header/footer, mixed link styles, the one-string `template.js`, the stray `public/wrangler.toml`, and the missing `.gitignore`, lockfile and tests.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on `Furever-Found-in-Fremont/furever-found`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
