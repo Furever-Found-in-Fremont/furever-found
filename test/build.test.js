@@ -37,6 +37,6 @@ test("the real site builds into complete pages", (t) => {
     assert.ok(!/(href|src)="(images\/|style\.css)/.test(html), `${file}: asset paths start with /`);
   }
   assert.ok(fs.existsSync(path.join(distDir, "style.css")));
-  assert.ok(fs.existsSync(path.join(distDir, "images", "logo.jpg")));
+  assert.ok(fs.existsSync(path.join(distDir, "images", "logo.png")));
   assert.ok(fs.existsSync(path.join(distDir, "labels.js")), "shared page script is copied");
 });
