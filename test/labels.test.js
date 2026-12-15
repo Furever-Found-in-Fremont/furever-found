@@ -4,9 +4,9 @@ import fs from "node:fs";
 import { cap, ageLabel, sizeLabel } from "../site/labels.js";
 
 test("baby dogs and cats get the warm names; other babies stay Baby", () => {
-  assert.equal(ageLabel({ age_category: "youngest", species: "dog" }), "Puppy");
-  assert.equal(ageLabel({ age_category: "youngest", species: "cat" }), "Kitten");
-  assert.equal(ageLabel({ age_category: "youngest", species: "rabbit" }), "Baby");
+  assert.equal(ageLabel({ age_category: "baby", species: "dog" }), "Puppy");
+  assert.equal(ageLabel({ age_category: "baby", species: "cat" }), "Kitten");
+  assert.equal(ageLabel({ age_category: "baby", species: "rabbit" }), "Baby");
 });
 
 test("other age categories, and unknown ones, still read well", () => {
@@ -16,10 +16,11 @@ test("other age categories, and unknown ones, still read well", () => {
 });
 
 test("sizes read as words", () => {
-  assert.equal(sizeLabel({ size: "xSmall" }), "Extra small");
+  assert.equal(sizeLabel({ size: "x_small" }), "Extra small");
   assert.equal(sizeLabel({ size: "medium" }), "Medium");
   assert.equal(sizeLabel({ size: "giant" }), "Giant");
   assert.equal(cap(""), "");
+  assert.equal(cap("first_time_owners"), "First time owners");
 });
 
 test("the Adopt page uses the shared labels, not its own copy", () => {
