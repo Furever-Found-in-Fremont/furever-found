@@ -38,4 +38,5 @@ test("the real site builds into complete pages", (t) => {
   }
   assert.ok(fs.existsSync(path.join(distDir, "style.css")));
   assert.ok(fs.existsSync(path.join(distDir, "images", "logo.jpg")));
+  assert.ok(fs.existsSync(path.join(distDir, "labels.js")), "shared page script is copied");
 });

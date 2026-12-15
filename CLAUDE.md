@@ -6,7 +6,8 @@ Website for Furever Found in Fremont, Inc., a small volunteer-run animal rescue 
 
 > Update this section whenever a step toward the target below lands. Done so far: the build step, shared header/footer, and splitting the Worker into `index.js` (routing), `pawplacer.js` and `render.js`. Still to do: the known issues below.
 
-- **Frontend:** the 11 page sources live in `site/pages/`. Each one holds only its title and body. `npm run build` (`scripts/build.mjs`) wraps them in the shared header and footer from `site/partials/` and writes complete pages to `dist/`, along with `style.css` and `images/`. `adopt.html` has an inline script that fetches `/api/pets` and draws the animal cards.
+- **Frontend:** the 11 page sources live in `site/pages/`. Each one holds only its title and body. `npm run build` (`scripts/build.mjs`) wraps them in the shared header and footer from `site/partials/` and writes complete pages to `dist/`, along with `style.css`, `images/` and any `site/*.js` page scripts. `adopt.html` has an inline module script that fetches `/api/pets` and draws the animal cards. It imports its labels from `/labels.js`.
+- **Shared labels:** `site/labels.js` (no dependencies) is the one copy of how an animal's facts read to visitors (`cap`, `ageLabel` with Puppy/Kitten, `sizeLabel`). The browser loads it as `/labels.js`, and `src/render.js` imports the same file.
 - **Backend:** `src/index.js` is a Worker that only routes. It has two routes:
   - `GET /api/pets?species=` returns public-safe pet JSON.
   - `GET /adopt/<slug>` renders a server-side page for one animal.
@@ -24,6 +25,7 @@ site/                   source for every static page (edit here)
   pages/*.html          one file per page: a first line <title>…</title>, then the page body (<main>…</main>)
   partials/header.html  the one header + nav
   partials/footer.html  the one footer
+  labels.js             display labels shared by the browser and the Worker
   style.css
   images/
 src/                    the Worker
@@ -64,7 +66,7 @@ The build (`scripts/build.mjs`) wraps each page in the shared header and footer,
 - `index.js` only routes. PawPlacer access lives only in `pawplacer.js`, and HTML strings live only in `render.js`.
 - **Privacy:** only the fields in the `pick()` whitelist ever leave the Worker. Never pass raw PawPlacer objects to a response. Health notes, vet data, adopter data and internal fields must stay private. Adding a public field is a deliberate change that you call out in the PR.
 - Escape every value interpolated into server-rendered HTML with `esc()`.
-- One function owns each piece of pet display logic (age label, size label, slug), and the browser and the Worker share it. Don't keep two copies that drift.
+- One function owns each piece of pet display logic (age label, size label, slug), and the browser and the Worker share it. Labels live in `site/labels.js`. Don't keep two copies that drift.
 - Errors: `/api/*` returns JSON `{ error }` with no-store, and pages return the friendly 503 page. Log through `console.error`.
 - Secrets only come from `env`. For local development, put them in `.dev.vars` (gitignored) and never commit them.
 
@@ -83,10 +85,9 @@ The build (`scripts/build.mjs`) wraps each page in the shared header and footer,
 
 ## Known issues to fix (in rough order)
 
-1. **Duplicated display logic.** `age()`, `cap()` and `AGE` exist in both `site/pages/adopt.html` and `src/render.js`. (Field types are now normalized in `src/pawplacer.js`, so both sides always get arrays and strings.)
-2. **PawPlacer list is capped at 100**, with no paging, and hidden and sample pets count toward the cap before they are filtered out.
-3. **CSS has accreted overrides:** `.hero` and `.pet div` padding are each defined twice.
-4. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
+1. **PawPlacer list is capped at 100**, with no paging, and hidden and sample pets count toward the cap before they are filtered out.
+2. **CSS has accreted overrides:** `.hero` and `.pet div` padding are each defined twice.
+3. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
 
 ### Animal card photos
 
@@ -94,7 +95,7 @@ Card photos use a **4:5 portrait frame, cropped from the middle** (`.pet img` an
 - **If heads still get clipped:** switch both rules to `aspect-ratio:3/4` (portrait, middle). It shows nearly the whole typical photo, and cards get about 7% taller.
 - **Before changing it again:** compare the options against the real animals on a preview.
 
-Fixed so far: routing and HTML mixed together in `src/index.js` (the HTML now lives in `src/render.js`), one bad PawPlacer record blanking the whole Adopt page (records are now validated one by one in `src/pawplacer.js` and bad ones skipped with a log warning), animal card photos cropping off heads, the site-wide `noindex` tag (pages are now visible to search engines), duplicated header/footer, mixed link styles, the one-string `template.js`, the stray `public/wrangler.toml`, and the missing `.gitignore`, lockfile and tests.
+Fixed so far: display labels duplicated between the Adopt page and the Worker (now one copy in `site/labels.js`), routing and HTML mixed together in `src/index.js` (the HTML now lives in `src/render.js`), one bad PawPlacer record blanking the whole Adopt page (records are now validated one by one in `src/pawplacer.js` and bad ones skipped with a log warning), animal card photos cropping off heads, the site-wide `noindex` tag (pages are now visible to search engines), duplicated header/footer, mixed link styles, the one-string `template.js`, the stray `public/wrangler.toml`, and the missing `.gitignore`, lockfile and tests.
 
 ## Agent skills
 

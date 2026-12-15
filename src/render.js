@@ -3,16 +3,10 @@
 // index.js wraps them in the shared header and footer (layout.js), so this file never needs the partials
 // and its tests can run in plain Node.
 import { ORG } from "./org.js";
+import { cap, ageLabel, sizeLabel } from "../site/labels.js";
 
 // Escape every value from PawPlacer before it goes into HTML.
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-// Display labels. These still have a copy in site/pages/adopt.html (known issue #1).
-const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : "");
-const AGE = { young: "Young", adult: "Adult", senior: "Senior" };
-const SIZE = { xSmall: "Extra small", small: "Small", medium: "Medium", large: "Large", xLarge: "Extra large" };
-const ageLabel = (p) =>
-  p.age_category === "youngest" ? (p.species === "cat" ? "Kitten" : p.species === "dog" ? "Puppy" : "Baby") : AGE[p.age_category] || cap(p.age_category);
 
 // p: one public animal from pawplacer.js. origin: the site's address, e.g. "https://example.org".
 export function petPage(p, origin) {
@@ -20,7 +14,7 @@ export function petPage(p, origin) {
   const kind = p.species === "cat" ? "cat" : p.species === "dog" ? "dog" : "pet";
   const facts = [
     ["Species", cap(p.species)], ["Breed", p.breed.join(", ")], ["Sex", cap(p.sex)], ["Age", ageLabel(p)],
-    ["Size", SIZE[p.size] || cap(p.size)], ["Spayed/neutered", p.spayed ? "Yes" : ""], ["Adoption fee", p.adoption_fee],
+    ["Size", sizeLabel(p)], ["Spayed/neutered", p.spayed ? "Yes" : ""], ["Adoption fee", p.adoption_fee],
   ].filter(([, v]) => v);
   const paras = p.description.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
   const summary = p.description ? p.description.replace(/\s+/g, " ").slice(0, 200) : `${p.name} is an adoptable ${kind} at Furever Found in Fremont in Riverton, Wyoming.`;
