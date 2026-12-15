@@ -9,9 +9,9 @@ const animal = (over = {}) => ({
   name: "Hookoo",
   species: "dog",
   sex: "male",
-  size: "xLarge",
+  size: "x_large",
   breed: ["Husky"],
-  age_category: "youngest",
+  age_category: "baby",
   description: "A good dog.\n\nLoves snow.",
   spayed: true,
   adoption_fee: "$125",
@@ -33,6 +33,10 @@ test("pet page shows the animal's facts and warm age label", () => {
   assert.match(page.content, /<p>Loves snow\.<\/p>/);
   assert.match(page.head, /<link rel="canonical" href="https:\/\/site\.example\/adopt\/hookoo">/);
   assert.match(page.head, /og:image/);
+});
+
+test("adoption fees are hidden on animal pages for now", () => {
+  assert.doesNotMatch(petPage(animal(), "https://site.example").content, /Adoption fee|\$125/);
 });
 
 test("a baby cat is a Kitten, and other babies stay Baby", () => {
