@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { publicPets, findPet, allPets } from "../src/pawplacer.js";
+import { publicPets, findPet, allPets, spreadBySpecies } from "../src/pawplacer.js";
 
 const BASE = "https://img.example/public";
 const silent = { warn: () => {} };
@@ -151,4 +151,54 @@ test("a backup list older than 7 days is not shown; the error goes through", asy
 
 test("with no backup at all, the error goes through", async () => {
   await assert.rejects(allPets(req, env, ctx(), { cache: fakeCache(), load: failing, log: silent }), /must be one of/);
+});
+
+// spreadBySpecies: species are mixed evenly through the list by their share.
+const animal = (species, n) => ({ id: species + n, species });
+const ids = (pets) => pets.map((p) => p.id);
+const longestRun = (pets, species) => {
+  let best = 0, run = 0;
+  for (const p of pets) best = Math.max(best, (run = p.species === species ? run + 1 : 0));
+  return best;
+};
+
+test("4 dogs and 2 cats spread out, never more than 2 dogs in a row", () => {
+  const pets = spreadBySpecies([1, 2, 3, 4].map((n) => animal("dog", n)).concat([1, 2].map((n) => animal("cat", n))));
+  assert.deepEqual(ids(pets), ["dog1", "cat1", "dog2", "dog3", "cat2", "dog4"]);
+  assert.ok(longestRun(pets, "dog") <= 2);
+});
+
+test("a single species keeps PawPlacer's order", () => {
+  const raw = [3, 1, 2].map((n) => animal("dog", n));
+  assert.deepEqual(ids(spreadBySpecies(raw)), ["dog3", "dog1", "dog2"]);
+});
+
+test("order within each species is kept", () => {
+  const raw = [animal("dog", 9), animal("cat", 5), animal("dog", 2), animal("dog", 7), animal("cat", 1), animal("dog", 4)];
+  const out = spreadBySpecies(raw);
+  assert.deepEqual(ids(out.filter((p) => p.species === "dog")), ["dog9", "dog2", "dog7", "dog4"]);
+  assert.deepEqual(ids(out.filter((p) => p.species === "cat")), ["cat5", "cat1"]);
+  assert.deepEqual(ids(spreadBySpecies(raw)), ids(out)); // same result every time
+});
+
+test("a lone third species lands mid-list, not last", () => {
+  const raw = [1, 2, 3, 4].map((n) => animal("dog", n)).concat([1, 2].map((n) => animal("cat", n)), [animal("rabbit", 1)]);
+  const out = ids(spreadBySpecies(raw));
+  assert.deepEqual(out, ["dog1", "cat1", "dog2", "rabbit1", "dog3", "cat2", "dog4"]);
+});
+
+test("an empty list stays empty", () => {
+  assert.deepEqual(spreadBySpecies([]), []);
+});
+
+test("publicPets returns the species mixed", () => {
+  const raw = [
+    good({ id: "d1", name: "A", species: "dog" }),
+    good({ id: "d2", name: "B", species: "dog" }),
+    good({ id: "d3", name: "C", species: "dog" }),
+    good({ id: "d4", name: "D", species: "dog" }),
+    good({ id: "c1", name: "E", species: "cat" }),
+    good({ id: "c2", name: "F", species: "cat" }),
+  ];
+  assert.deepEqual(ids(publicPets(raw, BASE, silent)), ["d1", "c1", "d2", "d3", "c2", "d4"]);
 });

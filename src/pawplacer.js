@@ -67,7 +67,27 @@ export function publicPets(raw, base, log = console) {
     else log.warn("skipping pet record: missing id", { name: text(p.name).slice(0, 40) });
   }
   addSlugs(pets);
-  return pets;
+  return spreadBySpecies(pets);
+}
+
+// Mixes species evenly through the list by their share, so the "All" list doesn't open with a long block of dogs.
+// With 4 dogs and 2 cats you get dog, cat, dog, dog, cat, dog: never more than 2 dogs in a row.
+// How: each animal gets a spot between 0 and 1. The k-th of n animals of one species sits at (k + 0.5) / n,
+// so each species is spaced evenly across the whole list. Then everything is sorted by spot.
+// Within a species PawPlacer's order is kept, and ties are settled by bigger species first, then by name,
+// so the order is the same on every visit (no shuffling).
+export function spreadBySpecies(pets) {
+  const groups = new Map();
+  for (const p of pets) {
+    if (!groups.has(p.species)) groups.set(p.species, []);
+    groups.get(p.species).push(p);
+  }
+  const placed = [];
+  for (const [species, group] of groups) {
+    group.forEach((pet, k) => placed.push({ pet, species, size: group.length, spot: (k + 0.5) / group.length }));
+  }
+  placed.sort((a, b) => a.spot - b.spot || b.size - a.size || (a.species < b.species ? -1 : a.species > b.species ? 1 : 0));
+  return placed.map((x) => x.pet);
 }
 
 export function findPet(pets, raw) {
