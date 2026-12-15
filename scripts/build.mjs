@@ -33,6 +33,10 @@ export function build({ siteDir = path.join(root, "site"), distDir = path.join(r
   }
 
   fs.copyFileSync(path.join(siteDir, "style.css"), path.join(distDir, "style.css"));
+  // Page scripts such as labels.js, served at /<name>.js.
+  for (const file of fs.readdirSync(siteDir).filter((f) => f.endsWith(".js"))) {
+    fs.copyFileSync(path.join(siteDir, file), path.join(distDir, file));
+  }
   fs.cpSync(path.join(siteDir, "images"), path.join(distDir, "images"), { recursive: true });
   return pages;
 }
