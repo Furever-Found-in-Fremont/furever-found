@@ -85,8 +85,7 @@ The build (`scripts/build.mjs`) wraps each page in the shared header and footer,
 
 ## Known issues to fix (in rough order)
 
-1. **CSS has accreted overrides:** `.hero` and `.pet div` padding are each defined twice.
-2. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
+1. **Public placeholders:** yellow `.todo` notes show on the donate, foster and events pages. That is a content decision for the site owner, not a code fix.
 
 ### Animal card photos
 
@@ -94,7 +93,7 @@ Card photos use a **4:5 portrait frame, cropped from the middle** (`.pet img` an
 - **If heads still get clipped:** switch both rules to `aspect-ratio:3/4` (portrait, middle). It shows nearly the whole typical photo, and cards get about 7% taller.
 - **Before changing it again:** compare the options against the real animals on a preview.
 
-Fixed so far: the PawPlacer list capped at 100 with hidden and sample pets counted toward it (SDK 3 `listAll` + `publicOnly`), display labels duplicated between the Adopt page and the Worker (now one copy in `site/labels.js`), routing and HTML mixed together in `src/index.js` (the HTML now lives in `src/render.js`), one bad PawPlacer record blanking the whole Adopt page (records are now validated one by one in `src/pawplacer.js` and bad ones skipped with a log warning), animal card photos cropping off heads, the site-wide `noindex` tag (pages are now visible to search engines), duplicated header/footer, mixed link styles, the one-string `template.js`, the stray `public/wrangler.toml`, and the missing `.gitignore`, lockfile and tests.
+Fixed so far: CSS rules defined twice (`.hero`, `.pet`, `.pet div` padding), the PawPlacer list capped at 100 with hidden and sample pets counted toward it (SDK 3 `listAll` + `publicOnly`), display labels duplicated between the Adopt page and the Worker (now one copy in `site/labels.js`), routing and HTML mixed together in `src/index.js` (the HTML now lives in `src/render.js`), one bad PawPlacer record blanking the whole Adopt page (records are now validated one by one in `src/pawplacer.js` and bad ones skipped with a log warning), animal card photos cropping off heads, the site-wide `noindex` tag (pages are now visible to search engines), duplicated header/footer, mixed link styles, the one-string `template.js`, the stray `public/wrangler.toml`, and the missing `.gitignore`, lockfile and tests.
 
 ## Agent skills
 
