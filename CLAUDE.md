@@ -56,7 +56,7 @@ The build (`scripts/build.mjs`) wraps each page in the shared header and footer,
 
 - Edit pages in `site/`. Never hand-edit `dist/`.
 - Never copy the header, nav or footer into a page. Change `site/partials/` instead.
-- Links and asset paths are root-absolute and extensionless: `/about`, `/style.css`, `/images/logo.jpg`. Never use `about.html` or relative `style.css`.
+- Links and asset paths are root-absolute and extensionless: `/about`, `/style.css`, `/images/logo.png`. Never use `about.html` or relative `style.css`.
 - Rescue facts (phone, email, address, EIN, apply URL) come from `src/org.js` through `{{org.*}}`. Never retype them.
 - Page scripts stay small and inline, or go in `site/*.js` with no dependencies. Build DOM with `textContent` and `createElement`. Never put API data into `innerHTML`.
 - Keep the plain, accessible HTML that's here now: real headings, `alt` text on every image, `aria-pressed` and `aria-live` where they're used today.
