@@ -35,6 +35,10 @@ test("pet page shows the animal's facts and warm age label", () => {
   assert.match(page.head, /og:image/);
 });
 
+test("adoption fees are hidden on animal pages for now", () => {
+  assert.doesNotMatch(petPage(animal(), "https://site.example").content, /Adoption fee|\$125/);
+});
+
 test("a baby cat is a Kitten, and other babies stay Baby", () => {
   assert.match(petPage(animal({ species: "cat" }), "").content, /<dd>Kitten<\/dd>/);
   assert.match(petPage(animal({ species: "rabbit" }), "").content, /<dd>Baby<\/dd>/);

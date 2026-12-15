@@ -14,7 +14,9 @@ export function petPage(p, origin) {
   const kind = p.species === "cat" ? "cat" : p.species === "dog" ? "dog" : "pet";
   const facts = [
     ["Species", cap(p.species)], ["Breed", p.breed.join(", ")], ["Sex", cap(p.sex)], ["Age", ageLabel(p)],
-    ["Size", sizeLabel(p)], ["Spayed/neutered", p.spayed ? "Yes" : ""], ["Adoption fee", p.adoption_fee],
+    ["Size", sizeLabel(p)], ["Spayed/neutered", p.spayed ? "Yes" : ""],
+    // Adoption fee is hidden for now: PawPlacer's Fee rules can't tell spayed/neutered animals apart, so they
+    // don't match the Fee list on the Adopt page. Waiting on the rescue's decision before showing it again.
   ].filter(([, v]) => v);
   const paras = p.description.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
   const summary = p.description ? p.description.replace(/\s+/g, " ").slice(0, 200) : `${p.name} is an adoptable ${kind} at Furever Found in Fremont in Riverton, Wyoming.`;
